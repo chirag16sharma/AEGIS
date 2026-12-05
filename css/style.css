@@ -1,0 +1,39 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f4f7fb;
+}
+
+/* Main section */
+.hero {
+    background-color: #e4efff;
+    padding: 100px 20px;
+}
+
+.hero h1 {
+    font-size: 40px;
+    font-weight: bold;
+    color: #172c4f;
+}
+
+.hero p {
+    font-size: 18px;
+    margin-top: 20px;
+    margin-bottom: 30px;
+}
+
+/* Feature cards */
+.card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+}
+
+.card h4 {
+    color: #174b87;
+}
+
+/* Footer */
+footer {
+    margin-top: 50px;
+}
