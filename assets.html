@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asset Directory — InfraWatch | Public Infrastructure Asset Monitoring</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="assets/css/theme.css" rel="stylesheet" />
+</head>
+<body data-page="assets">
+  <div class="iw-app-shell">
+    <div id="iwSidebarBackdrop" class="iw-sidebar-backdrop"></div>
+
+    <!-- Deep Navy Sidebar -->
+    <aside id="iwSidebar" class="iw-sidebar" aria-label="Primary Navigation">
+      <a href="index.html" class="iw-sidebar-brand">
+        <span class="iw-brand-mark"><i class="bi bi-buildings"></i></span>
+        <div>
+          <div class="iw-brand-title">InfraWatch</div>
+          <div class="iw-brand-subtitle">Civic Ops Console</div>
+        </div>
+      </a>
+
+      <nav class="iw-sidebar-nav">
+        <div class="iw-nav-label">Monitoring</div>
+        <ul class="nav flex-column">
+          <li class="nav-item">
+            <a class="nav-link" href="index.html">
+              <i class="bi bi-grid-1x2"></i>
+              <span>Dashboard Overview</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link active" href="assets.html">
+              <i class="bi bi-hdd-network"></i>
+              <span>Asset Directory</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="asset-detail.html?id=AST-2088">
+              <i class="bi bi-activity"></i>
+              <span>Asset Inspector</span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="iw-nav-label">Session</div>
+        <ul class="nav flex-column">
+          <li class="nav-item">
+            <a class="nav-link" href="login.html">
+              <i class="bi bi-person-badge"></i>
+              <span>Operator Login</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="iw-sidebar-footer">
+        <div class="d-flex align-items-center justify-content-between gap-2">
+          <div class="d-flex align-items-center gap-2 min-w-0">
+            <span class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center fw-semibold flex-shrink-0" style="width: 34px; height: 34px; font-size: 0.8rem;">
+              EV
+            </span>
+            <div class="min-w-0">
+              <div class="text-white fw-semibold small text-truncate" data-user-name>Elena Vance</div>
+              <div class="text-truncate" style="font-size: 0.72rem; color: #94a3b8;" data-user-role>Lead Infrastructure Engineer</div>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-outline-light border-0" data-action="logout" title="Sign Out">
+            <i class="bi bi-box-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Shell -->
+    <div class="iw-main-wrapper">
+      <header class="iw-topbar">
+        <div class="d-flex align-items-center gap-3">
+          <button id="iwSidebarToggle" class="btn btn-outline-secondary btn-sm d-lg-none" type="button" aria-label="Toggle navigation">
+            <i class="bi bi-list fs-5"></i>
+          </button>
+          <div>
+            <h1 class="h6 fw-bold mb-0 text-dark">Asset Directory</h1>
+            <div class="text-muted d-none d-sm-block" style="font-size: 0.75rem;">
+              Search, filter, and inspect registered municipal infrastructure
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" class="btn btn-primary btn-sm fw-medium" data-bs-toggle="modal" data-bs-target="#addAssetModal">
+            <i class="bi bi-plus-lg me-1"></i> Register Asset
+          </button>
+        </div>
+      </header>
+
+      <main class="iw-content">
+        <!-- Filter & Search Bar Card -->
+        <div class="iw-card p-3 mb-4">
+          <div class="row g-2 align-items-end">
+            <div class="col-12 col-lg-4">
+              <label for="assetSearchInput" class="form-label small fw-semibold text-secondary mb-1">Search</label>
+              <div class="iw-search-wrap">
+                <i class="bi bi-search iw-search-icon"></i>
+                <input
+                  id="assetSearchInput"
+                  type="search"
+                  class="form-control form-control-sm iw-search-input"
+                  placeholder="ID, asset name, street, or zone..."
+                />
+              </div>
+            </div>
+
+            <div class="col-6 col-md-3 col-lg-2">
+              <label for="filterCategory" class="form-label small fw-semibold text-secondary mb-1">Category</label>
+              <select id="filterCategory" class="form-select form-select-sm">
+                <option value="">All Categories</option>
+              </select>
+            </div>
+
+            <div class="col-6 col-md-3 col-lg-2">
+              <label for="filterZone" class="form-label small fw-semibold text-secondary mb-1">Zone</label>
+              <select id="filterZone" class="form-select form-select-sm">
+                <option value="">All Zones</option>
+              </select>
+            </div>
+
+            <div class="col-6 col-md-3 col-lg-2">
+              <label for="filterStatus" class="form-label small fw-semibold text-secondary mb-1">Status</label>
+              <select id="filterStatus" class="form-select form-select-sm">
+                <option value="">All Statuses</option>
+                <option value="operational">Operational</option>
+                <option value="warning">Warning</option>
+                <option value="critical">Critical</option>
+                <option value="maintenance">Maintenance</option>
+              </select>
+            </div>
+
+            <div class="col-6 col-md-3 col-lg-2">
+              <label for="sortAssets" class="form-label small fw-semibold text-secondary mb-1">Sort By</label>
+              <select id="sortAssets" class="form-select form-select-sm">
+                <option value="health-asc">Health (Lowest first)</option>
+                <option value="health-desc">Health (Highest first)</option>
+                <option value="name-asc">Name (A–Z)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+            <span id="assetsCountLabel" class="small text-muted fw-medium">Loading assets...</span>
+            <button id="resetFiltersBtn" type="button" class="btn btn-link btn-sm text-decoration-none p-0">
+              <i class="bi bi-arrow-counterclockwise me-1"></i>Reset filters
+            </button>
+          </div>
+        </div>
+
+        <!-- Inventory Table Card -->
+        <div class="iw-card overflow-hidden">
+          <div class="table-responsive">
+            <table class="table iw-table align-middle">
+              <thead>
+                <tr>
+                  <th>Asset ID</th>
+                  <th>Asset &amp; Location</th>
+                  <th>Category</th>
+                  <th>Zone</th>
+                  <th>Status</th>
+                  <th>Health Index</th>
+                  <th>Last Inspection</th>
+                  <th class="text-end">Action</th>
+                </tr>
+              </thead>
+              <tbody id="assetsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Register New Asset Modal -->
+  <div class="modal fade" id="addAssetModal" tabindex="-1" aria-labelledby="addAssetModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <form id="addAssetForm" class="needs-validation" novalidate>
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold" id="addAssetModalLabel">Register Infrastructure Asset</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label for="newAssetName" class="form-label small fw-semibold">Asset Name</label>
+              <input type="text" class="form-control" id="newAssetName" placeholder="e.g., Westside Culvert Station #3" required />
+              <div class="invalid-feedback">Asset name is required.</div>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-sm-6">
+                <label for="newAssetCategory" class="form-label small fw-semibold">Category</label>
+                <select id="newAssetCategory" class="form-select" required></select>
+              </div>
+              <div class="col-sm-6">
+                <label for="newAssetZone" class="form-label small fw-semibold">Municipal Zone</label>
+                <select id="newAssetZone" class="form-select" required></select>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label for="newAssetLocation" class="form-label small fw-semibold">Street / Coordinates</label>
+              <input type="text" class="form-control" id="newAssetLocation" placeholder="e.g., West Ave & Canal Rd" required />
+              <div class="invalid-feedback">Location is required.</div>
+            </div>
+            <div class="row g-3">
+              <div class="col-sm-6">
+                <label for="newAssetStatus" class="form-label small fw-semibold">Initial Status</label>
+                <select id="newAssetStatus" class="form-select">
+                  <option value="operational">Operational</option>
+                  <option value="warning">Warning</option>
+                  <option value="critical">Critical</option>
+                  <option value="maintenance">Maintenance</option>
+                </select>
+              </div>
+              <div class="col-sm-6">
+                <label for="newAssetHealth" class="form-label small fw-semibold">Baseline Health (0–100)</label>
+                <input type="number" class="form-control" id="newAssetHealth" min="0" max="100" value="92" required />
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary fw-medium">Save Asset</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/mock-data.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
