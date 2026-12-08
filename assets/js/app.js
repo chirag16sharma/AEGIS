@@ -467,7 +467,7 @@
             { date: today, inspector: 'Elena Vance', score: healthVal, outcome: 'Commissioned', notes: 'Initial asset onboarding record.' }
           ],
           maintenance: [
-            { date: today, title: 'Asset Registered in InfraWatch', tech: 'System Onboarding', type: 'System' }
+            { date: today, title: 'Asset Registered in AEGIS', tech: 'System Onboarding', type: 'System' }
           ]
         };
 
