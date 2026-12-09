@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reported Issues - AEGIS</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        .chart-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 35px;
+        }
+
+        .chart-row { margin-bottom: 20px; }
+
+        .chart-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 7px;
+            font-weight: 600;
+        }
+
+        .chart-track {
+            width: 100%;
+            height: 18px;
+            background: #e9ecef;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .chart-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 20px;
+            transition: width 0.6s ease;
+        }
+
+        .reported-bar { background: #dc3545; }
+        .progress-bar-custom { background: #0d6efd; }
+        .completed-bar { background: #198754; }
+        .verified-bar { background: #6f42c1; }
+
+        .road-bar { background: #fd7e14; }
+        .electricity-bar { background: #ffc107; }
+        .water-bar { background: #0dcaf0; }
+        .sanitation-bar { background: #20c997; }
+        .trend-bar { background: #0d6efd; }
+
+        .chart-total {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #555;
+        }
+
+        .trend-note {
+            font-size: 13px;
+            color: #666;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .export-button {
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container mt-3">
+        <a href="map.html" class="btn btn-primary">
+            View Infrastructure Map
+        </a>
+    </div>
+
+    <div class="container mt-5">
+        <div class="text-end mb-3 no-print">
+    <button class="btn btn-danger" onclick="logout()">
+        Logout
+    </button>
+</div>
+
+        <h1 class="text-center dashboard-heading mb-4">
+            AEGIS Supervisor Dashboard
+        </h1>
+
+        <p class="text-center mb-4">
+            Monitor public infrastructure reports and track their progress.
+        </p>
+
+        <!-- TOTAL REPORTS SUMMARY -->
+        <div class="row mb-4">
+            <div class="col-md-4 mx-auto">
+                <div class="card dashboard-card text-center">
+                    <h6>Total Reports Submitted</h6>
+                    <h2 id="totalReportsCount">0</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- STATUS-WISE REPORT SUMMARY -->
+        <h4 class="dashboard-heading">Report Status Overview</h4>
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-3 col-6">
+                <div class="card dashboard-card text-center status-click-card"
+                     onclick="filterByStatus('Reported')">
+                    <h6>New Reports</h6>
+                    <h2 id="newReportsCount">0</h2>
+                </div>
+            </div>
+
+            <div class="col-md-3 col-6">
+                <div class="card dashboard-card text-center status-click-card"
+                     onclick="filterByStatus('In Progress')">
+                    <h6>In Progress</h6>
+                    <h2 id="inProgressCount">0</h2>
+                </div>
+            </div>
+
+            <div class="col-md-3 col-6">
+                <div class="card dashboard-card text-center status-click-card"
+                     onclick="filterByStatus('Completed')">
+                    <h6>Completed</h6>
+                    <h2 id="completedCount">0</h2>
+                </div>
+            </div>
+
+            <div class="col-md-3 col-6">
+                <div class="card dashboard-card text-center status-click-card"
+                     onclick="filterByStatus('Verified')">
+                    <h6>Verified</h6>
+                    <h2 id="verifiedCount">0</h2>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- STATUS DISTRIBUTION CHART -->
+        <h4 class="dashboard-heading mt-4">Status Distribution Chart</h4>
+
+        <div class="chart-card">
+            <h5 class="text-center mb-2">Report Progress Analysis</h5>
+
+            <p class="chart-total">
+                Total Saved Reports: <strong id="chartTotal">0</strong>
+            </p>
+
+            <div class="chart-row">
+                <div class="chart-label">
+                    <span>New Reports</span>
+                    <span id="chartReportedCount">0</span>
+                </div>
+                <div class="chart-track">
+                    <div id="chartReportedBar" class="chart-fill reported-bar"></div>
+                </div>
+            </div>
+
+            <div class="chart-row">
+                <div class="chart-label">
+                    <span>In Progress</span>
+                    <span id="chartProgressCount">0</span>
+                </div>
+                <div class="chart-track">
+                    <div id="chartProgressBar" class="chart-fill progress-bar-custom"></div>
+                </div>
+            </div>
+
+            <div class="chart-row">
+                <div class="chart-label">
+                    <span>Completed</span>
+                    <span id="chartCompletedCount">0</span>
+                </div>
+                <div class="chart-track">
+                    <div id="chartCompletedBar" class="chart-fill completed-bar"></div>
+                </div>
+            </div>
+
+            <div class="chart-row mb-0">
+                <div class="chart-label">
+                    <span>Verified</span>
+                    <span id="chartVerifiedCount">0</span>
+                </div>
+                <div class="chart-track">
+                    <div id="chartVerifiedBar" class="chart-fill verified-bar"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CATEGORY-WISE REPORT SUMMARY -->
+        <h4 class="dashboard-heading">Category Overview</h4>
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-3 col-6">
+                <div class="card dashboard-card text-center status-click-card"
+                     onclick="filterByCategory('Road')">
+                    <h6>Road</h6>
+                    <h3 id="roadCount">0</h3>
+                </div>
+            </div>
+
+            <div class="col-md-3 col-6">
+                <div class="card dashboard-card text-center status-click-card"
+                     onclick="filterByCategory('Electricity')">
+                    <h6>Electricity</h6>
+                    <h3 id="electricityCount">0</h3>
+                </div>
+            </div>
+
+            <div class="col-md-3 col-6">
+                <div class="card dashboard-card text-center status-click-card"
+                     onclick="filterByCategory('Water Supply')">
+                    <h6>Water Supply</h6>
+                    <h3 id="waterCount">0</h3>
+                </div>
+            </div>
+
+            <div class="col-md-3 col-6">
+                <div class="card dashboard-card text-center status-click-card"
+                     onclick="filterByCategory('Sanitation')">
+                    <h6>Sanitation</h6>
+                    <h3 id="sanitationCount">0</h3>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- CATEGORY DISTRIBUTION CHART -->
+        <h4 class="dashboard-heading">Category Distribution Chart</h4>
+
+        <div class="chart-card">
+            <h5 class="text-center mb-2">Infrastructure Issue Analysis</h5>
+
+            <p class="chart-total">
+                Total Saved Reports: <strong id="categoryChartTotal">0</strong>
+            </p>
+
+            <div class="chart-row">
+                <div class="chart-label">
+                    <span>Road</span>
+                    <span id="chartRoadCount">0</span>
+                </div>
+                <div class="chart-track">
+                    <div id="chartRoadBar" class="chart-fill road-bar"></div>
+                </div>
+            </div>
+
+            <div class="chart-row">
+                <div class="chart-label">
+                    <span>Electricity</span>
+                    <span id="chartElectricityCount">0</span>
+                </div>
+                <div class="chart-track">
+                    <div id="chartElectricityBar" class="chart-fill electricity-bar"></div>
+                </div>
+            </div>
+
+            <div class="chart-row">
+                <div class="chart-label">
+                    <span>Water Supply</span>
+                    <span id="chartWaterCount">0</span>
+                </div>
+                <div class="chart-track">
+                    <div id="chartWaterBar" class="chart-fill water-bar"></div>
+                </div>
+            </div>
+
+            <div class="chart-row mb-0">
+                <div class="chart-label">
+                    <span>Sanitation</span>
+                    <span id="chartSanitationCount">0</span>
+                </div>
+                <div class="chart-track">
+                    <div id="chartSanitationBar" class="chart-fill sanitation-bar"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DATE-WISE REPORT TREND CHART -->
+        <h4 class="dashboard-heading">Date-wise Report Trend Chart</h4>
+
+        <div class="chart-card">
+            <h5 class="text-center mb-2">Daily Report Submission Analysis</h5>
+
+            <p class="chart-total">
+                Reports submitted during the last 7 days
+            </p>
+
+            <div id="trendChart"></div>
+            <p id="trendMessage" class="trend-note"></p>
+        </div>
+
+        <!-- SEARCH AND FILTERS -->
+        <h4 class="dashboard-heading">Reported Issues</h4>
+
+        <!-- EXPORT REPORTS BUTTON -->
+        <div class="text-end mb-3">
+            <button
+                type="button"
+                class="btn btn-success export-button"
+                onclick="exportReports()">
+                Export Reports
+            </button>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="window.print()">
+    Print Reports
+</button>
+
+        <div class="row mt-4 mb-3">
+            <div class="col-md-6 mx-auto">
+
+                <input
+                    type="text"
+                    id="searchInput"
+                    class="form-control"
+                    placeholder="Search reports..."
+                >
+
+                <select id="categoryFilter" class="form-select mt-2">
+                    <option value="">All Categories</option>
+                    <option value="Road">Road</option>
+                    <option value="Electricity">Electricity</option>
+                    <option value="Water Supply">Water Supply</option>
+                    <option value="Sanitation">Sanitation</option>
+                    <option value="Other">Other</option>
+                </select>
+
+                <select id="statusFilter" class="form-select mt-2">
+                    <option value="">All Statuses</option>
+                    <option value="Reported">Reported</option>
+                    <option value="Under Review">Under Review</option>
+                    <option value="Assigned">Assigned</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Verified">Verified</option>
+                </select>
+
+                <button
+                    type="button"
+                    class="btn btn-secondary w-100 mt-3"
+                    onclick="clearFilters()">
+                    Clear Filters
+                </button>
+
+            </div>
+        </div>
+
+        <p class="text-center">
+            View and track reported public infrastructure issues.
+        </p>
+
+        <!-- REPORTS TABLE -->
+        <div class="table-responsive mt-4">
+
+            <table class="table table-bordered table-striped">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Report ID</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td>AEGIS001</td>
+                        <td>Damaged Road</td>
+                        <td>Road</td>
+                        <td>Bommanahalli</td>
+                        <td><span class="badge bg-warning text-dark">Under Review</span></td>
+                    </tr>
+
+                    <tr>
+                        <td>AEGIS002</td>
+                        <td>Broken Streetlight</td>
+                        <td>Electricity</td>
+                        <td>Bangalore</td>
+                        <td><span class="badge bg-success">Completed</span></td>
+                    </tr>
+
+                    <tr>
+                        <td>AEGIS003</td>
+                        <td>Garbage Overflow</td>
+                        <td>Sanitation</td>
+                        <td>BTM Layout</td>
+                        <td><span class="badge bg-danger">Reported</span></td>
+                    </tr>
+                </tbody>
+
+                <tbody id="savedReports"></tbody>
+
+            </table>
+        </div>
+
+        <!-- REPORT STATUS TIMELINE -->
+        <div class="mt-5">
+            <h2 class="dashboard-heading">Report Status Timeline</h2>
+
+            <p>Track the progress of your reported issue.</p>
+
+            <div class="timeline-card">
+                <h5 id="timelineReportId">Report ID: AEGIS001</h5>
+
+                <ul class="timeline" id="statusTimeline">
+                    <li class="active">Reported</li>
+                    <li class="active">Under Review</li>
+                    <li>Assigned</li>
+                    <li>In Progress</li>
+                    <li>Completed</li>
+                    <li>Verified</li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="js/script.js"></script>
+
+    <script>
+        // READ SAVED REPORTS
+        function getSavedReportsForCharts() {
+            try {
+                const reports = JSON.parse(
+                    localStorage.getItem("aegisReports")
+                ) || [];
+
+                return Array.isArray(reports) ? reports : [];
+            } catch (error) {
+                console.error("Could not read saved reports:", error);
+                return [];
+            }
+        }
+
+        // UPDATE STATUS DISTRIBUTION CHART
+        function updateStatusChart() {
+            const reports = getSavedReportsForCharts();
+            const total = reports.length;
+
+            const counts = {
+                Reported: reports.filter(r => r.status === "Reported").length,
+                "In Progress": reports.filter(r => r.status === "In Progress").length,
+                Completed: reports.filter(r => r.status === "Completed").length,
+                Verified: reports.filter(r => r.status === "Verified").length
+            };
+
+            document.getElementById("chartTotal").textContent = total;
+
+            const items = [
+                { countId: "chartReportedCount", barId: "chartReportedBar", count: counts.Reported },
+                { countId: "chartProgressCount", barId: "chartProgressBar", count: counts["In Progress"] },
+                { countId: "chartCompletedCount", barId: "chartCompletedBar", count: counts.Completed },
+                { countId: "chartVerifiedCount", barId: "chartVerifiedBar", count: counts.Verified }
+            ];
+
+            items.forEach(item => {
+                document.getElementById(item.countId).textContent = item.count;
+
+                const percentage = total > 0
+                    ? (item.count / total) * 100
+                    : 0;
+
+                document.getElementById(item.barId).style.width = percentage + "%";
+            });
+        }
+
+        // UPDATE CATEGORY DISTRIBUTION CHART
+        function updateCategoryChart() {
+            const reports = getSavedReportsForCharts();
+            const total = reports.length;
+
+            const counts = {
+                Road: reports.filter(r => r.category === "Road").length,
+                Electricity: reports.filter(r => r.category === "Electricity").length,
+                "Water Supply": reports.filter(r => r.category === "Water Supply").length,
+                Sanitation: reports.filter(r => r.category === "Sanitation").length
+            };
+
+            document.getElementById("categoryChartTotal").textContent = total;
+
+            const items = [
+                { countId: "chartRoadCount", barId: "chartRoadBar", count: counts.Road },
+                { countId: "chartElectricityCount", barId: "chartElectricityBar", count: counts.Electricity },
+                { countId: "chartWaterCount", barId: "chartWaterBar", count: counts["Water Supply"] },
+                { countId: "chartSanitationCount", barId: "chartSanitationBar", count: counts.Sanitation }
+            ];
+
+            items.forEach(item => {
+                document.getElementById(item.countId).textContent = item.count;
+
+                const percentage = total > 0
+                    ? (item.count / total) * 100
+                    : 0;
+
+                document.getElementById(item.barId).style.width = percentage + "%";
+            });
+        }
+
+        // GET REPORT SUBMISSION DATE
+        function getReportSubmissionDate(report) {
+            const possibleDates = [
+                report.date,
+                report.createdAt,
+                report.submittedAt,
+                report.timestamp,
+                report.statusHistory &&
+                report.statusHistory[0] &&
+                report.statusHistory[0].date
+            ];
+
+            for (const value of possibleDates) {
+                if (!value) continue;
+
+                const date = new Date(value);
+
+                if (!Number.isNaN(date.getTime())) {
+                    return date;
+                }
+            }
+
+            return null;
+        }
+
+        // UPDATE DATE-WISE REPORT TREND CHART
+        function updateTrendChart() {
+            const reports = getSavedReportsForCharts();
+            const trendChart = document.getElementById("trendChart");
+            const trendMessage = document.getElementById("trendMessage");
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            const dailyData = [];
+
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date(today);
+                date.setDate(today.getDate() - i);
+
+                const label = date.toLocaleDateString("en-IN", {
+                    day: "2-digit",
+                    month: "short"
+                });
+
+                dailyData.push({
+                    date: date,
+                    label: label,
+                    count: 0
+                });
+            }
+
+            let datedReports = 0;
+
+            reports.forEach(report => {
+                const submissionDate = getReportSubmissionDate(report);
+
+                if (!submissionDate) return;
+
+                submissionDate.setHours(0, 0, 0, 0);
+
+                dailyData.forEach(day => {
+                    if (submissionDate.getTime() === day.date.getTime()) {
+                        day.count++;
+                        datedReports++;
+                    }
+                });
+            });
+
+            const maximum = Math.max(
+                1,
+                ...dailyData.map(day => day.count)
+            );
+
+            trendChart.innerHTML = "";
+
+            dailyData.forEach(day => {
+                const percentage = (day.count / maximum) * 100;
+
+                const row = document.createElement("div");
+                row.className = "chart-row";
+
+                const label = document.createElement("div");
+                label.className = "chart-label";
+
+                const dateText = document.createElement("span");
+                dateText.textContent = day.label;
+
+                const countText = document.createElement("span");
+                countText.textContent = day.count + " reports";
+
+                label.appendChild(dateText);
+                label.appendChild(countText);
+
+                const track = document.createElement("div");
+                track.className = "chart-track";
+
+                const bar = document.createElement("div");
+                bar.className = "chart-fill trend-bar";
+                bar.style.width = percentage + "%";
+
+                track.appendChild(bar);
+                row.appendChild(label);
+                row.appendChild(track);
+
+                trendChart.appendChild(row);
+            });
+
+            if (reports.length === 0) {
+                trendMessage.textContent = "No reports have been submitted yet.";
+            } else if (datedReports === 0) {
+                trendMessage.textContent =
+                    "No valid submission dates were found in your saved reports.";
+            } else {
+                trendMessage.textContent =
+                    datedReports + " of " + reports.length +
+                    " saved reports have valid dates. Older reports without dates are not included.";
+            }
+        }
+
+        // EXPORT REPORTS TO CSV
+        function exportReports() {
+            const reports = getSavedReportsForCharts();
+
+            if (reports.length === 0) {
+                alert("No reports available to export!");
+                return;
+            }
+
+            const headers = [
+                "Report ID",
+                "Title",
+                "Description",
+                "Category",
+                "Location",
+                "Latitude",
+                "Longitude",
+                "Status",
+                "Submission Date"
+            ];
+
+            function escapeCSV(value) {
+                const text = String(value ?? "").replace(/"/g, '""');
+                return `"${text}"`;
+            }
+
+            const rows = reports.map(report => {
+                const submissionDate = getReportSubmissionDate(report);
+
+                return [
+                    report.id,
+                    report.title,
+                    report.description,
+                    report.category,
+                    report.location,
+                    report.latitude,
+                    report.longitude,
+                    report.status,
+                    submissionDate
+                        ? submissionDate.toLocaleString()
+                        : "Not available"
+                ].map(escapeCSV);
+            });
+
+            const csvContent = [
+                headers.map(escapeCSV).join(","),
+                ...rows.map(row => row.join(","))
+            ].join("\n");
+
+            const blob = new Blob(
+                ["\uFEFF" + csvContent],
+                { type: "text/csv;charset=utf-8;" }
+            );
+
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+
+            link.href = url;
+            link.download = "AEGIS-Reports.csv";
+
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            URL.revokeObjectURL(url);
+
+            alert("Reports exported successfully!");
+        }
+
+        // FILTER FUNCTIONS
+        function filterByStatus(status) {
+            const statusFilter = document.getElementById("statusFilter");
+
+            statusFilter.value = status;
+            statusFilter.dispatchEvent(new Event("change"));
+        }
+
+        function filterByCategory(category) {
+            const categoryFilter = document.getElementById("categoryFilter");
+
+            categoryFilter.value = category;
+            categoryFilter.dispatchEvent(new Event("change"));
+        }
+
+        function clearFilters() {
+            document.getElementById("searchInput").value = "";
+            document.getElementById("categoryFilter").value = "";
+            document.getElementById("statusFilter").value = "";
+
+            document.getElementById("searchInput").dispatchEvent(new Event("input"));
+            document.getElementById("categoryFilter").dispatchEvent(new Event("change"));
+            document.getElementById("statusFilter").dispatchEvent(new Event("change"));
+        }
+
+        // UPDATE ALL THREE CHARTS WHEN PAGE LOADS
+        updateStatusChart();
+        updateCategoryChart();
+        updateTrendChart();
+    </script>
+<script src="js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AEGIS - Report Details</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        @media print {
+            @page {
+                size: A4;
+                margin: 15mm;
+            }
+
+            nav, header, footer,
+            button, .btn, .no-print {
+                display: none !important;
+            }
+
+            body {
+                background: white !important;
+                color: black !important;
+                font-size: 13px;
+            }
+
+            .container {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+            }
+
+            .card {
+                border: 1px solid #ccc !important;
+                box-shadow: none !important;
+                break-inside: avoid;
+            }
+
+            h1, h4, p, li, strong {
+                color: black !important;
+            }
+
+            #detailPhoto {
+                max-width: 100% !important;
+                max-height: 350px;
+                object-fit: contain;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container mt-4">
+
+    <!-- LOGOUT BUTTON -->
+    <div class="text-end mb-3 no-print">
+        <button class="btn btn-danger" onclick="logout()">
+            Logout
+        </button>
+    </div>
+
+    <h1>Report Details</h1>
+
+    <div class="card p-4 mt-3">
+
+        <h4 id="detailTitle">Report Title</h4>
+
+        <p><strong>Report ID:</strong> <span id="detailId"></span></p>
+
+        <p><strong>Description:</strong></p>
+        <p id="detailDescription"></p>
+
+        <p><strong>Category:</strong> <span id="detailCategory"></span></p>
+
+        <p><strong>Location:</strong> <span id="detailLocation"></span></p>
+
+        <p><strong>Status:</strong> <span id="detailStatus"></span></p>
+
+        <p><strong>Uploaded Photo:</strong></p>
+        <img id="detailPhoto" src="" alt="Report Photo" width="300">
+
+        <br><br>
+
+        <a href="reports.html" class="btn btn-secondary no-print">
+            Back to Reports
+        </a>
+
+        <button onclick="downloadReportPDF()" class="btn btn-danger no-print">
+            Download Report as PDF
+        </button>
+
+    </div>
+
+    <div class="card p-3 mt-4 mb-4">
+
+        <h4>Report Status History</h4>
+
+        <ul id="detailStatusHistory">
+            <li>No status updates yet.</li>
+        </ul>
+
+    </div>
+
+</div>
+
+<script src="js/script.js"></script>
+
+<script>
+
+// Get selected report
+const selectedReport = JSON.parse(
+    localStorage.getItem("selectedReport")
+);
+
+// Display report details
+if (selectedReport) {
+
+    document.getElementById("detailTitle").innerText =
+        selectedReport.title || "";
+
+    document.getElementById("detailId").innerText =
+        selectedReport.id || "";
+
+    document.getElementById("detailDescription").innerText =
+        selectedReport.description || "";
+
+    document.getElementById("detailCategory").innerText =
+        selectedReport.category || "";
+
+    document.getElementById("detailLocation").innerText =
+        selectedReport.location || "";
+
+    document.getElementById("detailStatus").innerText =
+        selectedReport.status || "";
+
+    if (selectedReport.photo) {
+        document.getElementById("detailPhoto").src =
+            selectedReport.photo;
+    } else {
+        document.getElementById("detailPhoto").style.display = "none";
+    }
+
+} else {
+
+    document.getElementById("detailTitle").innerText =
+        "No report selected";
+
+}
+
+// Display report status history
+const historyList = document.getElementById("detailStatusHistory");
+
+if (historyList) {
+
+    const history = selectedReport
+        ? selectedReport.statusHistory || []
+        : [];
+
+    historyList.innerHTML = "";
+
+    if (history.length === 0) {
+
+        historyList.innerHTML = "<li>No status updates yet.</li>";
+
+    } else {
+
+        history.forEach(function(item) {
+
+            const li = document.createElement("li");
+
+            li.textContent = item.status + " — " + item.date;
+
+            historyList.appendChild(li);
+
+        });
+
+    }
+
+}
+
+// Download individual report as PDF
+function downloadReportPDF() {
+
+    if (!selectedReport) {
+        alert("No report selected!");
+        return;
+    }
+
+    window.print();
+
+}
+
+</script>
+
+<script src="js/auth.js"></script>
+
+</body>
+</html>

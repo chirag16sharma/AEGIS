@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AEGIS - Login</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        body {
+            background: #eef2f7;
+            font-family: Arial, sans-serif;
+        }
+
+        .login-container {
+            max-width: 420px;
+            margin: 70px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .login-container h1 {
+            text-align: center;
+            color: #17365d;
+        }
+
+        .login-container input,
+        .login-container select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        .login-container button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            background: #17365d;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .login-container button:hover {
+            background: #24558c;
+        }
+
+        .login-note {
+            text-align: center;
+            color: #666;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <h1>AEGIS</h1>
+    <p class="login-note">Infrastructure Monitoring System</p>
+
+    <h3>Login to Your Account</h3>
+
+    <form id="loginForm">
+
+        <label>Username</label>
+        <input type="text" id="username" placeholder="Enter username" required>
+
+        <label>Password</label>
+        <input type="password" id="password" placeholder="Enter password" required>
+
+        <label>Select Role</label>
+        <select id="role" required>
+            <option value="">Choose your role</option>
+            <option value="admin">Admin</option>
+            <option value="supervisor">Supervisor</option>
+            <option value="worker">Worker</option>
+        </select>
+
+        <button type="submit">Login</button>
+
+    </form>
+
+    <p id="loginMessage" class="login-note"></p>
+
+</div>
+
+<script>
+document.getElementById("loginForm").addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value;
+    const role = document.getElementById("role").value;
+
+    // Demonstration accounts only
+    const accounts = {
+        admin: {
+            username: "admin",
+            password: "admin123"
+        },
+        supervisor: {
+            username: "supervisor",
+            password: "super123"
+        },
+        worker: {
+            username: "worker",
+            password: "worker123"
+        }
+    };
+
+    const account = accounts[role];
+
+    if (account && username === account.username && password === account.password) {
+
+        localStorage.setItem("aegisLoggedIn", "true");
+        localStorage.setItem("aegisUsername", username);
+        localStorage.setItem("aegisRole", role);
+
+        if (role === "admin" || role === "supervisor") {
+            window.location.href = "reports.html";
+        } else {
+            window.location.href = "worker.html";
+        }
+
+    } else {
+
+        document.getElementById("loginMessage").innerText =
+            "Invalid username, password or role. Please try again.";
+
+    }
+
+});
+</script>
+<script src="js/auth.js"></script>
+</body>
+</html>

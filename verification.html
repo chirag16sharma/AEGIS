@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AEGIS - Supervisor Verification</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div class="container mt-4">
+
+    <!-- LOGOUT BUTTON -->
+    <div class="text-end mb-3 no-print">
+        <button class="btn btn-danger" onclick="logout()">
+            Logout
+        </button>
+    </div>
+
+    <h1>Supervisor Verification</h1>
+    <p>Review completed work orders and verify the work.</p>
+
+    <div id="verificationList"></div>
+
+    <br>
+    <a href="index.html" class="btn btn-secondary">Back to Home</a>
+
+</div>
+
+<script>
+const workOrders = JSON.parse(
+    localStorage.getItem("aegisWorkOrders")
+) || [];
+
+const reports = JSON.parse(
+    localStorage.getItem("aegisReports")
+) || [];
+
+const verificationList = document.getElementById("verificationList");
+
+function displayWorkOrders() {
+
+    verificationList.innerHTML = "";
+
+    const completedOrders = workOrders.filter(function(order) {
+        return order.status === "Completed";
+    });
+
+    if (completedOrders.length === 0) {
+        verificationList.innerHTML =
+            "<p>No completed work orders waiting for verification.</p>";
+        return;
+    }
+
+    completedOrders.forEach(function(order) {
+
+        const report = reports.find(function(item) {
+            return item.id === order.reportId;
+        });
+
+        const card = document.createElement("div");
+        card.className = "card p-3 mt-3";
+
+        const heading = document.createElement("h4");
+        heading.textContent = "Work Order: " + order.id;
+
+        const reportId = document.createElement("p");
+        reportId.textContent = "Report ID: " + order.reportId;
+
+        const worker = document.createElement("p");
+        worker.textContent = "Assigned Worker: " + order.worker;
+
+        const priority = document.createElement("p");
+        priority.textContent = "Priority: " + order.priority;
+
+        const deadline = document.createElement("p");
+        deadline.textContent = "Deadline: " + order.deadline;
+
+        const reportTitle = document.createElement("p");
+        reportTitle.textContent = "Report: " +
+            (report ? report.title : "Report not found");
+
+        const status = document.createElement("p");
+        status.textContent = "Work Status: " + order.status;
+
+        const verifyButton = document.createElement("button");
+        verifyButton.textContent = "Verify Completed Work";
+        verifyButton.className = "btn btn-success";
+
+        verifyButton.addEventListener("click", function() {
+
+            order.verified = true;
+
+            // Update the linked report
+            const savedReports = JSON.parse(
+                localStorage.getItem("aegisReports")
+            ) || [];
+
+            const linkedReport = savedReports.find(
+                r => r.id === order.reportId
+            );
+
+            if (linkedReport) {
+
+                linkedReport.status = "Verified";
+
+                if (!linkedReport.statusHistory) {
+                    linkedReport.statusHistory = [];
+                }
+
+                linkedReport.statusHistory.push({
+                    status: "Verified",
+                    date: new Date().toLocaleString()
+                });
+
+                localStorage.setItem(
+                    "aegisReports",
+                    JSON.stringify(savedReports)
+                );
+            }
+
+            order.verifiedDate = new Date().toLocaleString();
+
+            localStorage.setItem(
+                "aegisWorkOrders",
+                JSON.stringify(workOrders)
+            );
+
+            alert("Work order verified successfully!");
+
+            displayWorkOrders();
+
+        });
+
+        if (order.verified) {
+
+            const verifiedMessage = document.createElement("p");
+            verifiedMessage.textContent =
+                "Verified on: " + order.verifiedDate;
+
+            card.appendChild(verifiedMessage);
+
+        } else {
+            card.appendChild(verifyButton);
+        }
+
+        card.prepend(status);
+        card.prepend(reportTitle);
+        card.prepend(deadline);
+        card.prepend(priority);
+        card.prepend(worker);
+        card.prepend(reportId);
+        card.prepend(heading);
+
+        verificationList.appendChild(card);
+
+    });
+}
+
+displayWorkOrders();
+</script>
+
+<script src="js/auth.js"></script>
+
+</body>
+</html>
