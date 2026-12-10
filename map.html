@@ -1,227 +1,395 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>AEGIS - Live Report Map</title>
+
+    <!-- Bootstrap CSS -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- AEGIS CSS -->
     <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet"
-          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <!-- Leaflet CSS -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
 
     <style>
+        .map-page {
+            padding-top: 25px;
+            padding-bottom: 40px;
+        }
+
+        .map-heading {
+            font-size: clamp(1.6rem, 4vw, 2.3rem);
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .map-description {
+            text-align: center;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .map-card {
+            background: #ffffff;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+        }
+
         #map {
             height: 500px;
             width: 100%;
-            margin-top: 20px;
             border-radius: 10px;
+            overflow: hidden;
+            z-index: 1;
         }
 
         .map-legend {
-            margin-top: 15px;
             display: flex;
             flex-wrap: wrap;
-            gap: 15px;
+            justify-content: center;
+            gap: 12px 20px;
+            margin: 20px 0;
+            padding: 15px;
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
         }
 
         .legend-item {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 7px;
+            font-size: 14px;
+            font-weight: 600;
         }
 
         .legend-dot {
-            width: 12px;
-            height: 12px;
+            width: 13px;
+            height: 13px;
             border-radius: 50%;
             display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .map-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .map-page {
+                padding-top: 15px;
+            }
+
+            .map-card {
+                padding: 8px;
+            }
+
+            #map {
+                height: 65vh;
+                min-height: 350px;
+                max-height: 550px;
+            }
+
+            .map-legend {
+                justify-content: flex-start;
+                gap: 12px;
+            }
+
+            .legend-item {
+                font-size: 13px;
+            }
+
+            .map-actions .btn {
+                flex: 1 1 140px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            #map {
+                height: 60vh;
+                min-height: 320px;
+            }
+
+            .map-legend {
+                padding: 12px;
+            }
         }
     </style>
 </head>
 
 <body>
 
-<div class="container mt-4">
+    <main class="container map-page">
 
-    <h1>AEGIS Infrastructure Map</h1>
-    <p>View infrastructure reports and their latest status.</p>
-
-    <div class="map-legend">
-        <div class="legend-item">
-            <span class="legend-dot" style="background:red"></span>
-            Reported
+        <!-- Logout Button -->
+        <div class="text-end mb-3 no-print">
+            <button class="btn btn-danger" onclick="logout()">
+                Logout
+            </button>
         </div>
 
-        <div class="legend-item">
-            <span class="legend-dot" style="background:orange"></span>
-            Assigned
+        <!-- Heading -->
+        <h1 class="map-heading">
+            AEGIS Infrastructure Map
+        </h1>
+
+        <p class="map-description">
+            View infrastructure reports and their latest status.
+        </p>
+
+        <!-- Map Legend -->
+        <div class="map-legend">
+
+            <div class="legend-item">
+                <span class="legend-dot" style="background:red"></span>
+                Reported
+            </div>
+
+            <div class="legend-item">
+                <span class="legend-dot" style="background:orange"></span>
+                Assigned
+            </div>
+
+            <div class="legend-item">
+                <span class="legend-dot" style="background:blue"></span>
+                In Progress
+            </div>
+
+            <div class="legend-item">
+                <span class="legend-dot" style="background:green"></span>
+                Completed
+            </div>
+
+            <div class="legend-item">
+                <span class="legend-dot" style="background:purple"></span>
+                Verified
+            </div>
+
         </div>
 
-        <div class="legend-item">
-            <span class="legend-dot" style="background:blue"></span>
-            In Progress
+        <!-- Map -->
+        <div class="map-card">
+            <div id="map"></div>
         </div>
 
-        <div class="legend-item">
-            <span class="legend-dot" style="background:green"></span>
-            Completed
+        <!-- Navigation Buttons -->
+        <div class="map-actions no-print">
+
+            <a href="index.html" class="btn btn-secondary">
+                Back to Home
+            </a>
+
+            <a href="reports.html" class="btn btn-primary">
+                View Reports
+            </a>
+
         </div>
 
-        <div class="legend-item">
-            <span class="legend-dot" style="background:purple"></span>
-            Verified
-        </div>
-    </div>
+    </main>
 
-    <div id="map"></div>
+    <!-- Leaflet JavaScript -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-    <br>
-    <a href="index.html" class="btn btn-secondary">Back to Home</a>
+    <script>
 
-</div>
+        // Create the map centered on Bengaluru
+        const map = L.map("map").setView([12.9716, 77.5946], 12);
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        // Load OpenStreetMap tiles
+        L.tileLayer("https://tile.openstreetmap.de/{z}/{x}/{y}.png", {
+            attribution: "&copy; OpenStreetMap contributors",
+            maxZoom: 19
+        }).addTo(map);
 
-<script>
 
-const map = L.map("map").setView([12.9716, 77.5946], 12);
-
-L.tileLayer("https://tile.openstreetmap.de/{z}/{x}/{y}.png", {
-    attribution: "&copy; OpenStreetMap contributors"
-}).addTo(map);
-
-// Read saved reports and work orders
-const reports = JSON.parse(
-    localStorage.getItem("aegisReports")
-) || [];
-
-const workOrders = JSON.parse(
-    localStorage.getItem("aegisWorkOrders")
-) || [];
-
-// Marker colors
-function getMarkerColor(status) {
-
-    if (status === "Reported") return "red";
-    if (status === "Assigned") return "orange";
-    if (status === "In Progress") return "blue";
-    if (status === "Completed") return "green";
-    if (status === "Verified") return "purple";
-
-    return "gray";
-}
-
-// Create a colored map marker
-function createMarker(report, latitude, longitude, status) {
-
-    const color = getMarkerColor(status);
-
-    const marker = L.circleMarker(
-        [latitude, longitude],
-        {
-            radius: 9,
-            color: color,
-            fillColor: color,
-            fillOpacity: 0.8
+        // Read saved reports and work orders safely
+        function readLocalData(key) {
+            try {
+                const data = JSON.parse(localStorage.getItem(key));
+                return Array.isArray(data) ? data : [];
+            } catch (error) {
+                console.error("Could not read " + key, error);
+                return [];
+            }
         }
-    ).addTo(map);
 
-    marker.bindPopup(
-        "<strong>" + report.title + "</strong><br>" +
-        "ID: " + report.id + "<br>" +
-        "Category: " + report.category + "<br>" +
-        "Location: " + report.location + "<br>" +
-        "Status: " + status
-    );
-}
+        const reports = readLocalData("aegisReports");
+        const workOrders = readLocalData("aegisWorkOrders");
 
-// Display reports that have coordinates
-reports.forEach(function(report) {
 
-    // A real report needs saved latitude and longitude.
-    // Do not guess coordinates from its address.
-    if (
-        typeof report.latitude === "number" &&
-        typeof report.longitude === "number"
-    ) {
+        // Get marker color based on report status
+        function getMarkerColor(status) {
 
-        let status = report.status || "Reported";
+            if (status === "Reported") return "red";
+            if (status === "Assigned") return "orange";
+            if (status === "In Progress") return "blue";
+            if (status === "Completed") return "green";
+            if (status === "Verified") return "purple";
 
-        const order = workOrders.find(function(item) {
-            return item.reportId === report.id;
+            return "gray";
+        }
+
+
+        // Create a marker for a report
+        function createMarker(report, latitude, longitude, status) {
+
+            const color = getMarkerColor(status);
+
+            const marker = L.circleMarker(
+                [latitude, longitude],
+                {
+                    radius: 9,
+                    color: color,
+                    fillColor: color,
+                    fillOpacity: 0.8,
+                    weight: 2
+                }
+            ).addTo(map);
+
+            // Build popup safely
+            const popupContent = document.createElement("div");
+
+            const title = document.createElement("strong");
+            title.textContent = report.title || "Infrastructure Issue";
+
+            const details = document.createElement("div");
+            details.textContent =
+                "ID: " + (report.id || "N/A") +
+                " | Category: " + (report.category || "N/A") +
+                " | Location: " + (report.location || "N/A") +
+                " | Status: " + status;
+
+            popupContent.appendChild(title);
+            popupContent.appendChild(document.createElement("br"));
+            popupContent.appendChild(details);
+
+            marker.bindPopup(popupContent);
+        }
+
+
+        // Display saved reports with coordinates
+        reports.forEach(function(report) {
+
+            const latitude = Number(report.latitude);
+            const longitude = Number(report.longitude);
+
+            if (
+                Number.isFinite(latitude) &&
+                Number.isFinite(longitude) &&
+                latitude >= -90 &&
+                latitude <= 90 &&
+                longitude >= -180 &&
+                longitude <= 180
+            ) {
+
+                let status = report.status || "Reported";
+
+                const order = workOrders.find(function(item) {
+                    return item.reportId === report.id;
+                });
+
+                if (order && order.verified) {
+                    status = "Verified";
+                } else if (order && order.status) {
+                    status = order.status;
+                }
+
+                createMarker(
+                    report,
+                    latitude,
+                    longitude,
+                    status
+                );
+            }
+
         });
 
-        if (order && order.verified) {
-            status = "Verified";
-        } else if (order && order.status) {
-            status = order.status;
-        }
 
-        createMarker(
-            report,
-            report.latitude,
-            report.longitude,
-            status
-        );
-    }
+        // Existing demonstration markers
+        const sampleMarkers = [
 
-});
+            {
+                title: "Damaged Road",
+                id: "SAMPLE001",
+                category: "Road",
+                location: "Koramangala",
+                latitude: 12.9352,
+                longitude: 77.6245,
+                status: "Reported"
+            },
 
-// Existing demonstration markers
-const sampleMarkers = [
-    {
-        title: "Damaged Road",
-        location: "Koramangala",
-        latitude: 12.9352,
-        longitude: 77.6245,
-        status: "Reported"
-    },
-    {
-        title: "Broken Streetlight",
-        location: "Koramangala",
-        latitude: 12.9380,
-        longitude: 77.6200,
-        status: "Assigned"
-    },
-    {
-        title: "Water Leakage",
-        location: "BTM Layout",
-        latitude: 12.9166,
-        longitude: 77.6101,
-        status: "In Progress"
-    },
-    {
-        title: "Garbage Overflow",
-        location: "BTM Layout",
-        latitude: 12.9190,
-        longitude: 77.6090,
-        status: "Completed"
-    }
-];
+            {
+                title: "Broken Streetlight",
+                id: "SAMPLE002",
+                category: "Electricity",
+                location: "Koramangala",
+                latitude: 12.9380,
+                longitude: 77.6200,
+                status: "Assigned"
+            },
 
-sampleMarkers.forEach(function(report, index) {
+            {
+                title: "Water Leakage",
+                id: "SAMPLE003",
+                category: "Water Supply",
+                location: "BTM Layout",
+                latitude: 12.9166,
+                longitude: 77.6101,
+                status: "In Progress"
+            },
 
-    const color = getMarkerColor(report.status);
+            {
+                title: "Garbage Overflow",
+                id: "SAMPLE004",
+                category: "Sanitation",
+                location: "BTM Layout",
+                latitude: 12.9190,
+                longitude: 77.6090,
+                status: "Completed"
+            }
 
-    L.circleMarker(
-        [report.latitude, report.longitude],
-        {
-            radius: 9,
-            color: color,
-            fillColor: color,
-            fillOpacity: 0.8
-        }
-    )
-    .addTo(map)
-    .bindPopup(
-        "<strong>" + report.title + "</strong><br>" +
-        "Location: " + report.location + "<br>" +
-        "Status: " + report.status
-    );
+        ];
 
-});
 
-</script>
-<script src="js/auth.js"></script>
+        // Display demonstration markers
+        sampleMarkers.forEach(function(report) {
+
+            createMarker(
+                report,
+                report.latitude,
+                report.longitude,
+                report.status
+            );
+
+        });
+
+
+        // Fix map sizing after the page loads
+        setTimeout(function() {
+            map.invalidateSize();
+        }, 200);
+
+    </script>
+
+    <!-- AEGIS Authentication -->
+    <script src="js/auth.js"></script>
 
 </body>
 </html>
