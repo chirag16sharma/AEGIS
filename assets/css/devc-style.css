@@ -1,46 +1,224 @@
+/* =========================================
+   AEGIS - PROFESSIONAL WEBSITE DESIGN
+========================================= */
+
+/* GLOBAL DESIGN */
+:root {
+    --primary: #174b87;
+    --primary-dark: #12365f;
+    --secondary: #e4efff;
+    --background: #f4f7fb;
+    --text: #263445;
+    --muted: #667085;
+    --success: #198754;
+    --border: #e2e8f0;
+    --white: #ffffff;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
 body {
     margin: 0;
     font-family: Arial, sans-serif;
-    background-color: #f4f7fb;
+    background-color: var(--background);
+    color: var(--text);
+    line-height: 1.6;
 }
 
-/* Main section */
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* NAVIGATION BAR */
+.navbar {
+    padding: 14px 0;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
+}
+
+.navbar-brand {
+    font-size: 25px;
+    letter-spacing: 1px;
+}
+
+.navbar .nav-link {
+    margin-left: 12px;
+    transition: color 0.2s ease;
+}
+
+.navbar .nav-link:hover {
+    color: #9ec5fe;
+}
+
+/* MAIN HERO SECTION */
 .hero {
-    background-color: #e4efff;
+    background: linear-gradient(135deg, #e4efff, #d4e5ff);
     padding: 100px 20px;
 }
 
 .hero h1 {
-    font-size: 40px;
-    font-weight: bold;
+    font-size: 42px;
+    font-weight: 800;
     color: #172c4f;
+    line-height: 1.2;
 }
 
 .hero p {
     font-size: 18px;
+    color: #46566c;
     margin-top: 20px;
     margin-bottom: 30px;
 }
 
-/* Feature cards */
+/* HEADINGS */
+h1,
+h2,
+h3,
+h4 {
+    font-weight: 700;
+}
+
+.dashboard-heading {
+    color: #183b56;
+    font-weight: 800;
+    margin-bottom: 25px;
+}
+
+/* BUTTONS */
+.btn {
+    border-radius: 8px;
+    font-weight: 600;
+    padding: 9px 18px;
+    transition: all 0.2s ease;
+}
+
+.btn-primary {
+    background-color: var(--primary);
+    border-color: var(--primary);
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-dark);
+    border-color: var(--primary-dark);
+    transform: translateY(-2px);
+}
+
+.btn-danger:hover,
+.btn-success:hover {
+    transform: translateY(-2px);
+}
+
+/* GENERAL CARDS */
 .card {
-    border: none;
-    border-radius: 12px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--white);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+    overflow: hidden;
 }
 
 .card h4 {
-    color: #174b87;
+    color: var(--primary);
 }
 
-/* Footer */
-footer {
-    margin-top: 50px;
+/* FEATURE CARDS */
+#features .card {
+    padding: 25px !important;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
-/* AEGIS Status Timeline */
 
+#features .card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 10px 25px rgba(23, 75, 135, 0.13);
+}
+
+/* DASHBOARD CARDS */
+.dashboard-card {
+    border: none;
+    border-radius: 15px;
+    padding: 22px;
+    background: var(--white);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.07);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    height: 100%;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 9px 22px rgba(0, 0, 0, 0.11);
+}
+
+.dashboard-card h6 {
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.dashboard-card h2,
+.dashboard-card h3 {
+    font-weight: 800;
+    margin-top: 10px;
+    color: #183b56;
+}
+
+/* STATUS BADGES */
+.bg-purple {
+    background-color: #6f42c1 !important;
+    color: #ffffff !important;
+}
+
+/* FORMS */
+.form-control,
+.form-select {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 11px 12px;
+    font-size: 15px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #6ea8fe;
+    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.12);
+}
+
+label,
+.form-label {
+    font-weight: 600;
+    color: #344054;
+}
+
+/* TABLES */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 10px;
+}
+
+.table {
+    vertical-align: middle;
+    margin-bottom: 0;
+}
+
+.table th {
+    background-color: #eaf2fc;
+    color: #183b56;
+    white-space: nowrap;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+/* STATUS TIMELINE */
 .timeline-card {
-    background: #ffffff;
+    background: var(--white);
     padding: 25px;
     border-radius: 12px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
@@ -81,47 +259,214 @@ footer {
     color: #16a34a;
     font-weight: bold;
 }
-/* AEGIS SUPERVISOR DASHBOARD */
 
-.dashboard-card {
-    border: none;
-    border-radius: 15px;
+/* MAP */
+#map {
+    width: 100%;
+    min-height: 350px;
+    border-radius: 12px;
+    z-index: 1;
+}
+
+.map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+/* CHART CONTAINERS */
+.chart-container,
+.chart-card {
+    background: var(--white);
+    border-radius: 14px;
     padding: 20px;
-    background: #ffffff;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-    transition: transform 0.2s ease;
-}
-
-.dashboard-card:hover {
-    transform: translateY(-5px);
-}
-
-.dashboard-card h6 {
-    color: #666;
-    font-weight: 600;
-}
-
-.dashboard-card h2,
-.dashboard-card h3 {
-    font-weight: bold;
-    margin-top: 10px;
-    color: #183b56;
-}
-
-.dashboard-heading {
-    color: #183b56;
-    font-weight: 700;
     margin-bottom: 20px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+    max-width: 100%;
 }
-/* Purple status badge */
-.bg-purple {
-    background-color: #6f42c1 !important;
-    color: #ffffff !important;
+
+canvas {
+    max-width: 100%;
 }
-/* AEGIS Print Layout */
+
+/* FOOTER */
+footer {
+    margin-top: 50px;
+    background-color: #172c4f;
+    color: white;
+    padding: 18px;
+}
+
+/* LINKS */
+a {
+    transition: color 0.2s ease;
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 768px) {
+
+    body {
+        font-size: 14px;
+    }
+
+    .hero {
+        padding: 60px 15px;
+    }
+
+    .hero h1 {
+        font-size: 29px;
+    }
+
+    .hero p {
+        font-size: 16px;
+    }
+
+    .navbar {
+        padding: 10px 0;
+    }
+
+    .navbar-brand {
+        font-size: 22px;
+    }
+
+    .navbar .nav-link {
+        margin-left: 0;
+        padding: 8px 5px;
+    }
+
+    .container {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .dashboard-heading {
+        font-size: 25px;
+    }
+
+    .dashboard-card {
+        padding: 16px;
+        margin-bottom: 12px;
+    }
+
+    .dashboard-card h2,
+    .dashboard-card h3 {
+        font-size: 24px;
+    }
+
+    .card {
+        margin-bottom: 15px;
+    }
+
+    .form-control,
+    .form-select {
+        font-size: 16px;
+        padding: 10px;
+    }
+
+    .btn {
+        max-width: 100%;
+        white-space: normal;
+    }
+
+    #map {
+        height: 400px;
+        min-height: 300px;
+    }
+
+    .map-legend {
+        gap: 10px;
+        font-size: 13px;
+    }
+
+    .timeline-card {
+        padding: 18px;
+    }
+
+    .chart-container,
+    .chart-card {
+        padding: 12px;
+        overflow: hidden;
+    }
+
+    .table {
+        font-size: 13px;
+    }
+
+    footer {
+        margin-top: 30px;
+    }
+}
+
+/* SMALL MOBILE PHONES */
+@media (max-width: 480px) {
+
+    .hero {
+        padding: 45px 12px;
+    }
+
+    .hero h1 {
+        font-size: 25px;
+    }
+
+    .hero p {
+        font-size: 15px;
+    }
+
+    h1 {
+        font-size: 25px;
+    }
+
+    h2 {
+        font-size: 21px;
+    }
+
+    .dashboard-heading {
+        font-size: 22px;
+    }
+
+    .btn {
+        font-size: 14px;
+        padding: 9px 13px;
+    }
+
+    #map {
+        height: 350px;
+    }
+
+    .map-legend {
+        gap: 8px;
+        font-size: 12px;
+    }
+}
+
+/* =========================================
+   PRINT STYLES - REPORTS AND PDF
+========================================= */
+
 @media print {
 
-    /* Hide navigation and unnecessary controls */
+    @page {
+        size: A4;
+        margin: 15mm;
+    }
+
     nav,
     header,
     footer,
@@ -133,7 +478,6 @@ footer {
         display: none !important;
     }
 
-    /* Hide dashboard cards, charts and filters */
     .dashboard-card,
     .chart-container,
     .chart-card,
@@ -145,13 +489,11 @@ footer {
         display: none !important;
     }
 
-    /* Hide status timeline */
     #statusTimeline,
     #timelineReportId {
         display: none !important;
     }
 
-    /* Make the report table print properly */
     body {
         background: white !important;
         color: black !important;
@@ -181,45 +523,25 @@ footer {
 
     h1,
     h2,
-    h3 {
+    h3,
+    h4,
+    p,
+    li,
+    strong,
+    label {
         color: black !important;
-    }
-}
-/* AEGIS Individual Report PDF */
-@media print {
-
-    nav,
-    header,
-    footer,
-    button,
-    .btn,
-    .no-print {
-        display: none !important;
-    }
-
-    body {
-        background: white !important;
-        color: black !important;
-        font-size: 13px;
-    }
-
-    .container,
-    .container-fluid {
-        width: 100% !important;
-        max-width: 100% !important;
     }
 
     img {
         max-width: 400px !important;
+        max-height: 350px;
         height: auto !important;
+        object-fit: contain;
     }
 
-    h1, h2, h3, p, label {
-        color: black !important;
-    }
-
-    @page {
-        size: A4;
-        margin: 15mm;
+    .card {
+        border: 1px solid #ccc !important;
+        box-shadow: none !important;
+        break-inside: avoid;
     }
 }
