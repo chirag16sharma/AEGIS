@@ -1,51 +1,54 @@
 package com.aegis.infrastructure.model;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.time.LocalDateTime;
 
-/**
- * PLACEHOLDER USER SCHEMA pending Dev B's finalized entity and seed data.
- */
+/** JPA mapping for the Flyway-migrated users table. */
 @Entity
-@Table(name = "app_users")
+@Table(name = "users")
 public class AppUser {
 
+    @Column(name = "user_id")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Long userId;
 
-    @Column(nullable = false, unique = true, length = 254)
+    @Column(nullable = false, unique = true, length = 150)
     private String email;
 
-    @Column(name = "password_hash", nullable = false, length = 60)
+    @Column(nullable = false, length = 100)
+    private String name;
+
+    @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
 
-    @Enumerated(EnumType.STRING)
+    @Convert(converter = UserRoleConverter.class)
     @Column(nullable = false, length = 20)
     private UserRole role;
 
-    @Column(nullable = false)
-    private boolean enabled = true;
+    @Column(name = "created_at", insertable = false, updatable = false)
+    private LocalDateTime createdAt;
 
     protected AppUser() {
     }
 
-    public AppUser(String email, String passwordHash, UserRole role) {
+    public AppUser(String name, String email, String passwordHash, UserRole role) {
+        this.name = name;
         this.email = email;
         this.passwordHash = passwordHash;
         this.role = role;
-        this.enabled = true;
     }
 
-    public Long getId() { return id; }
+    public Long getId() { return userId; }
+    public Long getUserId() { return userId; }
+    public String getName() { return name; }
     public String getEmail() { return email; }
     public String getPasswordHash() { return passwordHash; }
     public UserRole getRole() { return role; }
-    public boolean isEnabled() { return enabled; }
 }

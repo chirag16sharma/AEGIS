@@ -2,64 +2,105 @@
 
 ## Setup
 
-- Ensure the placeholder `app_users` table has one enabled user per role. User rows must store a BCrypt hash in `password_hash`; plaintext passwords are never stored.
-- Set `DB_URL`, `DB_USER`, and `DB_PASS`; start the app and use `http://localhost:8080` as the base URL.
-- In Postman, enable cookie handling. Login responses set `JSESSIONID`; subsequent requests in that Postman session send it automatically.
-- Request contract: JSON content type. `POST /api/auth/login` accepts `{ "email": "...", "password": "..." }` and returns `{ "userId": 1, "email": "...", "role": "ADMIN" }` with HTTP 200.
+- On a fresh development database, Flyway applies V1/V2/V3 automatically at app startup. V2 contains one test account per role; its comment documents the shared test password. Do not use these test credentials in a deployed environment.
+- Set `DB_URL`, `DB_USER`, and `DB_PASS`; start the app at `http://localhost:8080`.
+- The app uses in-memory servlet HTTP sessions. Postman must retain cookies; login sets `JSESSIONID`, which expires when the server restarts.
+
+## Obtain a CSRF token
+
+- [ ] Send `GET {{baseUrl}}/api/auth/csrf`.
+- [ ] Keep the returned `XSRF-TOKEN` cookie. For state-changing calls, send the response token in the response's `headerName` header (`X-XSRF-TOKEN`).
+- [ ] Response shape: `{ "token": "...", "headerName": "X-XSRF-TOKEN" }`.
+
+## Citizen self-registration
+
+- [ ] With the CSRF cookie and header, send `POST {{baseUrl}}/api/auth/register` with JSON fields `name`, `email`, and `password`. Do not send a role; the server always assigns `CITIZEN`.
+- [ ] Constraints: name required, max 100; email required, valid format, max 150; password required, 12–72 characters.
+- [ ] Expect HTTP 201 and `{ "userId": 10, "email": "citizen@example.test", "role": "CITIZEN" }`. Duplicate email returns 409; invalid fields return 400.
+- [ ] Log in separately through `/api/auth/login` to establish a session.
+
+```http
+POST /api/auth/register
+Content-Type: application/json
+X-XSRF-TOKEN: {{csrfToken}}
+
+{"name":"Civic Reporter","email":"citizen@example.test","password":"<12-72 character password>"}
+```
+
+```json
+{"userId":10,"email":"citizen@example.test","role":"CITIZEN"}
+```
 
 ## Login success
 
-- [ ] Send `POST {{baseUrl}}/api/auth/login` with a provisioned user and correct password.
-- [ ] Expect HTTP 200, a `JSESSIONID` cookie, and body fields `userId`, `email`, and `role`; verify no password/hash is returned.
+- [ ] Send `POST {{baseUrl}}/api/auth/login` with JSON, a valid CSRF header, and correct credentials.
+- [ ] Expect HTTP 200, `JSESSIONID`, and body `{ "userId": 1, "email": "admin@example.test", "role": "ADMIN" }`. No password/hash is returned.
 
 ```http
 POST /api/auth/login
 Content-Type: application/json
+X-XSRF-TOKEN: {{csrfToken}}
 
-{"email":"admin@example.test","password":"CorrectHorse9!"}
-```
-
-```json
-{"userId":1,"email":"admin@example.test","role":"ADMIN"}
+{"email":"admin@example.test","password":"<provisioned password>"}
 ```
 
 ## Login failure
 
-- [ ] Send the same request with an incorrect password or unknown email.
-- [ ] Expect HTTP 401 and `{"error":"Invalid email or password"}`; response must not distinguish unknown email from wrong password.
+- [ ] Send an incorrect password or unknown email with a valid CSRF header.
+- [ ] Expect HTTP 401 with the generic response below. Unknown email and wrong password are intentionally indistinguishable.
 
 ```json
-{"error":"Invalid email or password"}
+{
+  "timestamp": "2026-12-12T10:00:00Z",
+  "status": 401,
+  "error": "Unauthorized",
+  "message": "Authentication failed",
+  "path": "/api/auth/login",
+  "details": {}
+}
 ```
 
 ## Anonymous protected request
 
 - [ ] Clear cookies; send `GET {{baseUrl}}/api/protected/admin`.
-- [ ] Expect HTTP 401.
+- [ ] Expect HTTP 401 with the standard error envelope.
 
 ## Authenticated role checks
 
-Run each row with the matching user, preserving that login's cookie jar. Then try the same URL as a different role and expect HTTP 403.
+Run each row with the matching role account and cookie jar. Try the same endpoint as a different role and expect HTTP 403.
 
-| Role | Login account role | Request | Matching role expected | Other role expected |
+Use the shared development test password documented in `V2__seed_data_corrected.sql` for these seeded emails:
+
+| Role | Account | Request | Matching role | Other role |
 |---|---|---|---|---|
-| ADMIN | `admin@example.test` | `GET /api/protected/admin` | 200 `{"message":"Protected endpoint access granted","role":"ADMIN"}` | 403 |
-| OFFICER | `officer@example.test` | `GET /api/protected/officer` | 200 `{"message":"Protected endpoint access granted","role":"OFFICER"}` | 403 |
-| CITIZEN | `citizen@example.test` | `GET /api/protected/citizen` | 200 `{"message":"Protected endpoint access granted","role":"CITIZEN"}` | 403 |
-| SUPERVISOR | `supervisor@example.test` | `GET /api/protected/supervisor` | 200 `{"message":"Protected endpoint access granted","role":"SUPERVISOR"}` | 403 |
-| WORKER | `worker@example.test` | `GET /api/protected/worker` | 200 `{"message":"Protected endpoint access granted","role":"WORKER"}` | 403 |
+| ADMIN | `admin@aegis.com` | `GET /api/protected/admin` | 200 `{"message":"Protected endpoint access granted","role":"ADMIN"}` | 403 |
+| OFFICER | `officer@aegis.com` | `GET /api/protected/officer` | 200 `{"message":"Protected endpoint access granted","role":"OFFICER"}` | 403 |
+| CITIZEN | `citizen@aegis.com` | `GET /api/protected/citizen` | 200 `{"message":"Protected endpoint access granted","role":"CITIZEN"}` | 403 |
+| SUPERVISOR | `supervisor@aegis.com` | `GET /api/protected/supervisor` | 200 `{"message":"Protected endpoint access granted","role":"SUPERVISOR"}` | 403 |
+| WORKER | `worker@aegis.com` | `GET /api/protected/worker` | 200 `{"message":"Protected endpoint access granted","role":"WORKER"}` | 403 |
 
 ## Logout
 
-- [ ] With a logged-in cookie, send `POST {{baseUrl}}/api/auth/logout`; expect HTTP 204.
-- [ ] Retry that role's protected URL; expect HTTP 401.
+- [ ] Obtain a CSRF token if needed; send `POST {{baseUrl}}/api/auth/logout` with the CSRF cookie and header.
+- [ ] Expect HTTP 204. Retry a protected endpoint and expect 401.
 
 ## Endpoint documentation
 
-- `POST /api/auth/login` — public; request is `LoginRequest` (`email`, `password`), response is `AuthResponse` (`userId`, `email`, `role`), session cookie set; invalid credentials 401; invalid fields 400.
-- `POST /api/auth/logout` — authenticated; no body; response 204; invalidates session.
-- `GET /api/protected/{admin|officer|citizen|supervisor|worker}` — authenticated and requires the matching role; no request body; returns `message` and `role`; anonymous 401, wrong role 403. These five routes are temporary authorization stubs to demonstrate the consistent `@PreAuthorize("hasRole('ROLE')")` pattern.
+- `GET /api/auth/csrf` — public; no body; returns token and header name and sets the `XSRF-TOKEN` cookie.
+- `POST /api/auth/register` — public; requires CSRF token; JSON `RegisterRequest` (`name`, `email`, `password`); assigns `CITIZEN` server-side; returns 201 `AuthResponse`; duplicate email 409; invalid fields 400. Caller logs in separately.
+- `POST /api/auth/login` — public; requires CSRF token; JSON `LoginRequest` (`email`, `password`); returns `AuthResponse` (`userId`, `email`, `role`) and `JSESSIONID`; invalid credentials 401; invalid fields 400.
+- `POST /api/auth/logout` — authenticated; requires CSRF token; no body; returns 204 and invalidates session.
+- `POST /api/admin/users` — ADMIN only; requires CSRF token; JSON `CreateUserRequest` (`name`, `email`, `role`, `password`); assigns any of the five roles, hashes password with BCrypt, returns 201 `AuthResponse`; duplicate email 409; invalid fields 400; non-admin 403.
+- `GET /api/protected/{admin|officer|citizen|supervisor|worker}` — authenticated and requires the matching role; no body; returns `message` and `role`; anonymous 401 and wrong role 403.
 
-## Pending schema handoff
+Example admin provisioning request:
 
-`AppUser` and `AppUserRepository` are temporary placeholders, not Dev B's finalized schema. Assumed fields: generated numeric `id`, unique case-insensitive email (repository lookup ignores case), BCrypt `passwordHash`, one `UserRole`, and `enabled`. No seed users are included. Replace/map this adapter to Dev B's entity and repository before treating login as integrated with the team's real database. Self-registration is not implemented pending the role policy decision.
+```json
+{"name":"New Field Officer","email":"new.officer@aegis.com","role":"OFFICER","password":"<12-72 character temporary password>"}
+```
+
+The system administrator must deliver the provisioned login ID and temporary password through the team's approved account-delivery process. The API response never returns the password/hash.
+
+## Schema and provisioning
+
+`AppUser` and `AppUserRepository` map the Flyway `users` table: `user_id`, `name`, `email`, `password_hash`, `role`, and `created_at`. Role mapping converts Java enum names to lowercase MySQL enum values. V2 seeds one test account per role. Outside development, ADMIN, OFFICER, SUPERVISOR, and WORKER accounts must be provisioned by the system with BCrypt hashes. CITIZEN accounts may self-register through the endpoint above.

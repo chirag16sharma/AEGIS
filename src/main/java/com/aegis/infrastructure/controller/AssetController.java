@@ -4,6 +4,7 @@ import java.net.URI;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,7 +24,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 
 /**
- * Asset CRUD API. Role policy is intentionally pending owner confirmation.
+ * Asset CRUD API with endpoint role authorization.
  */
 @RestController
 @RequestMapping("/api/assets")
@@ -34,16 +35,19 @@ public class AssetController {
 
     public AssetController(AssetService assetService) { this.assetService = assetService; }
 
-    /** GET /api/assets — roles pending confirmation; no body; returns AssetResponse[]. */
+    /** GET /api/assets — all five roles; no body; returns AssetResponse[]. */
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN','OFFICER','CITIZEN','SUPERVISOR','WORKER')")
     public List<AssetResponse> findAll() { return assetService.findAll(); }
 
-    /** GET /api/assets/{id} — roles pending confirmation; no body; returns AssetResponse. */
+    /** GET /api/assets/{id} — all five roles; no body; returns AssetResponse. */
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN','OFFICER','CITIZEN','SUPERVISOR','WORKER')")
     public AssetResponse findById(@PathVariable @Positive Long id) { return assetService.findById(id); }
 
-    /** POST /api/assets — roles pending confirmation; AssetRequest JSON; returns AssetResponse (201). */
+    /** POST /api/assets — CITIZEN or OFFICER; AssetRequest JSON; returns AssetResponse (201). */
     @PostMapping
+    @PreAuthorize("hasAnyRole('CITIZEN','OFFICER')")
     public ResponseEntity<AssetResponse> create(@Valid @RequestBody AssetRequest request) {
         AssetResponse created = assetService.create(request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}")
@@ -51,14 +55,16 @@ public class AssetController {
         return ResponseEntity.created(location).body(created);
     }
 
-    /** PUT /api/assets/{id} — roles pending confirmation; full AssetRequest JSON; returns AssetResponse. */
+    /** PUT /api/assets/{id} — OFFICER or SUPERVISOR; full AssetRequest JSON; returns AssetResponse. */
     @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('OFFICER','SUPERVISOR')")
     public AssetResponse update(@PathVariable @Positive Long id, @Valid @RequestBody AssetRequest request) {
         return assetService.update(id, request);
     }
 
-    /** DELETE /api/assets/{id} — roles pending confirmation; no body; returns 204. */
+    /** DELETE /api/assets/{id} — ADMIN; no body; returns 204. */
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable @Positive Long id) {
         assetService.delete(id);
         return ResponseEntity.noContent().build();

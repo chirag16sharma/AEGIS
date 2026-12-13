@@ -1,57 +1,64 @@
-# Asset CRUD API (placeholder schema)
+# Asset CRUD API
 
-## Authorization proposal — awaiting owner confirmation
+The API consumes the canonical `assets` table. All response bodies use `AssetResponse`; JPA entities are not returned.
 
-| Operation | Proposed roles |
-|---|---|
-| View (list and detail) | ADMIN, OFFICER, CITIZEN, SUPERVISOR, WORKER |
-| Create | OFFICER, CITIZEN |
-| Edit | OFFICER, SUPERVISOR |
-| Delete | ADMIN |
+## Final authorization
 
-No role annotations have been applied to the CRUD endpoints while this mapping is pending confirmation. The current global security chain requires authentication for these routes. After approval, use method security consistently with `@PreAuthorize("hasAnyRole('OFFICER', 'CITIZEN')")`; for example, apply it to the service/controller operation as the approved policy specifies. Role checks remain server-side.
+| Operation | Method/path | Required roles |
+|---|---|---|
+| List assets | `GET /api/assets` | ADMIN, OFFICER, CITIZEN, SUPERVISOR, WORKER |
+| Get one asset | `GET /api/assets/{id}` | ADMIN, OFFICER, CITIZEN, SUPERVISOR, WORKER |
+| Create asset | `POST /api/assets` | CITIZEN, OFFICER |
+| Update asset | `PUT /api/assets/{id}` | OFFICER, SUPERVISOR |
+| Delete asset | `DELETE /api/assets/{id}` | ADMIN |
 
-## Placeholder request and response
+All paths require a valid authenticated session. Wrong role returns 403; missing/invalid session returns 401. Role checks use `@PreAuthorize` on every controller method.
 
-The Dev B asset entity/repository are not in the workspace. Current provisional request fields are `name` (required, up to 160 chars), `description` (optional, up to 2000 chars), and `location` (required, up to 300 chars). Create initializes status to `REPORTED`; PUT updates only the detail fields and preserves status. Provisional response fields are `id`, `name`, `description`, `location`, `status`, and `version`. These names, limits, status ownership, and optimistic version field require Dev B confirmation before integration.
+## Request and response fields
 
-## Endpoints for Dev C
+`AssetRequest` JSON fields:
 
-| Method and path | Required role | Request shape | Success response | Error cases |
-|---|---|---|---|---|
-| `GET /api/assets` | Pending approval (proposal: any authenticated role) | No body | `200` JSON array of AssetResponse | `401` unauthenticated; `500` unexpected error |
-| `GET /api/assets/{id}` | Pending approval (proposal: any authenticated role) | Positive numeric path ID; no body | `200` AssetResponse | `400` invalid ID; `401` unauthenticated; `404` asset absent; `500` unexpected error |
-| `POST /api/assets` | Pending approval (proposal: OFFICER, CITIZEN) | JSON `AssetRequest`: `name`, `description`, `location` | `201` AssetResponse and `Location: /api/assets/{id}` | `400` malformed/invalid fields; `401` unauthenticated; `500` unexpected error |
-| `PUT /api/assets/{id}` | Pending approval (proposal: OFFICER, SUPERVISOR) | Positive numeric path ID and full JSON AssetRequest | `200` updated AssetResponse | `400` invalid ID/body; `401` unauthenticated; `404` asset absent; `500` unexpected error |
-| `DELETE /api/assets/{id}` | Pending approval (proposal: ADMIN) | Positive numeric path ID; no body | `204` no body | `400` invalid ID; `401` unauthenticated; `404` asset absent; `500` unexpected error |
+| Field | Type | Requirement/constraints |
+|---|---|---|
+| `name` | string | required, 1–150 characters |
+| `zone` | string | required, max 100 characters; preserved separately from category |
+| `location` | string | required, max 300 characters; temporary free-text location |
+| `category` | enum string | required: `ROAD`, `STREETLIGHT`, `BRIDGE`, `PARK`, `DRAIN`, `PIPELINE`, `BUILDING` |
+| `latitude` | decimal | optional, -90 through 90 |
+| `longitude` | decimal | optional, -180 through 180 |
+| `condition` | enum string | optional: `GOOD`, `FAIR`, `POOR`, `CRITICAL` |
 
-### AssetRequest example
+`AssetResponse` fields: `id`, `name`, `zone`, `location`, `category`, `latitude`, `longitude`, `condition`, `photoUrl`.
 
 ```json
 {
   "name": "Northside pedestrian bridge",
-  "description": "Routine inspection required",
-  "location": "Northside, Ward 4"
+  "zone": "Riverfront Corridor",
+  "location": "Route 9 and East Pier",
+  "category": "BRIDGE",
+  "latitude": 12.9716,
+  "longitude": 77.5946,
+  "condition": "FAIR"
 }
 ```
 
-### AssetResponse example
+## Frontend field mapping
 
-```json
-{
-  "id": 42,
-  "name": "Northside pedestrian bridge",
-  "description": "Routine inspection required",
-  "location": "Northside, Ward 4",
-  "status": "REPORTED",
-  "version": 0
-}
-```
+- The screen's `zone` values (North District, Central Metro, East Industrial, Riverfront Corridor, South Suburban) do not represent asset categories. V3 preserves them in nullable `assets.zone`; they are not coerced into the category enum.
+- `location` is kept in nullable `assets.location` as the temporary free-text field. Coordinates are independently stored in `location_lat` and `location_lng`. Replace free text with coordinate/map selection when geocoding is wired up.
+- Remove the form's initial operational status and baseline health inputs. Neither is accepted by AssetRequest. Health is computed from inspections; the report lifecycle status `REPORTED` is server-assigned when a Report is created, not an Asset condition.
+- Map category labels only where meaning is direct: Bridge & Overpass → `BRIDGE`; Water Pipeline → `PIPELINE`; Street Lighting → `STREETLIGHT`; Stormwater Drain → `DRAIN`; Road → `ROAD`.
+- `Power Substation` and `Traffic Signal` have no equivalent in the current category enum. The form must not map these to an unrelated category. Dev C should use canonical category options or coordinate a schema change before submitting those types.
+- API category and condition values are uppercase Java enum strings; converters store the lowercase MySQL enum values.
 
-### Error response shape
+## Endpoint contract
 
-Application error responses use `{ "timestamp": "...", "status": 404, "error": "Resource Not Found", "message": "Asset 42 was not found", "path": "/api/assets/42", "details": {} }`. Validation errors use status 400 and `details` maps invalid field names to messages. Authentication failures are returned by Spring Security before controller advice; their status is documented as 401 pending shared security error serialization.
+| Method/path | Request | Success | Error cases |
+|---|---|---|---|
+| `GET /api/assets` | no body | `200` `AssetResponse[]` | `401`, `403`, `500` |
+| `GET /api/assets/{id}` | positive numeric ID; no body | `200` `AssetResponse` | `400` invalid ID, `401`, `403`, `404`, `500` |
+| `POST /api/assets` | JSON `AssetRequest` | `201` `AssetResponse`, `Location: /api/assets/{id}` | `400` invalid JSON/fields, `401`, `403`, `500` |
+| `PUT /api/assets/{id}` | positive numeric ID and full JSON `AssetRequest` | `200` `AssetResponse` | `400` invalid ID/body, `401`, `403`, `404`, `500` |
+| `DELETE /api/assets/{id}` | positive numeric ID; no body | `204` no body | `400` invalid ID, `401`, `403`, `404`, `500` |
 
-### Role example convention
-
-Use `@PreAuthorize("hasRole('ADMIN')")` for one role and `@PreAuthorize("hasAnyRole('OFFICER', 'SUPERVISOR')")` for an approved list. Spring's role helpers add the `ROLE_` prefix to authority names.
+Errors use the shared envelope `{ "timestamp": "...", "status": 400, "error": "Validation Failed", "message": "Request validation failed", "path": "/api/assets", "details": {} }`.

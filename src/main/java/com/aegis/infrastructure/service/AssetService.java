@@ -9,7 +9,6 @@ import com.aegis.infrastructure.dto.AssetRequest;
 import com.aegis.infrastructure.dto.AssetResponse;
 import com.aegis.infrastructure.exception.ResourceNotFoundException;
 import com.aegis.infrastructure.model.Asset;
-import com.aegis.infrastructure.model.AssetStatus;
 import com.aegis.infrastructure.repository.AssetRepository;
 
 @Service
@@ -30,14 +29,16 @@ public class AssetService {
 
     @Transactional
     public AssetResponse create(AssetRequest request) {
-        Asset asset = new Asset(request.name(), request.description(), request.location(), AssetStatus.REPORTED);
+        Asset asset = new Asset(request.name(), request.zone(), request.location(), request.category(),
+                request.latitude(), request.longitude(), request.condition());
         return toResponse(assetRepository.save(asset));
     }
 
     @Transactional
     public AssetResponse update(Long id, AssetRequest request) {
         Asset asset = getAsset(id);
-        asset.updateDetails(request.name(), request.description(), request.location());
+        asset.update(request.name(), request.zone(), request.location(), request.category(), request.latitude(),
+                request.longitude(), request.condition());
         return toResponse(assetRepository.save(asset));
     }
 
@@ -53,7 +54,7 @@ public class AssetService {
     }
 
     private static AssetResponse toResponse(Asset asset) {
-        return new AssetResponse(asset.getId(), asset.getName(), asset.getDescription(), asset.getLocation(),
-                asset.getStatus(), asset.getVersion());
+        return new AssetResponse(asset.getId(), asset.getName(), asset.getZone(), asset.getLocation(),
+                asset.getCategory(), asset.getLatitude(), asset.getLongitude(), asset.getCondition(), asset.getPhotoUrl());
     }
 }

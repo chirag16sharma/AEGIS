@@ -1,9 +1,9 @@
--- V2__seed_data.sql
+-- V2__seed_data_corrected.sql
 -- Seed data for infrastructure_db
 -- Test password for all five accounts: AegisTest@123
 -- BCrypt cost factor: 10
--- Confirm Dev A's Spring Security BCryptPasswordEncoder compatibility before merging/applying.
--- Once a Flyway migration has been applied, do not edit it; use a new migration instead.
+-- Development/test data only. Never use these shared credentials in production.
+-- Flyway applies this once after V1; do not edit after a migration has been applied.
 
 -- 1. users: one test account for each role
 INSERT INTO users (user_id, name, email, password_hash, role) VALUES
@@ -52,7 +52,7 @@ INSERT INTO workers (worker_id, user_id, department, contact, availability) VALU
 (5, 5, 'Parks Department', '9876543214', 'Busy');
 
 -- 5. workorders
-INSERT INTO workorders
+INSERT INTO work_orders
 (work_order_id, report_id, worker_id, priority, due_date, assigned_by, assigned_at) VALUES
 (1, 1, 1, 'high', '2026-12-12', 2, '2026-12-09 00:37:22'),
 (2, 3, 2, 'critical', '2026-12-13', 2, '2026-12-09 00:37:22'),
@@ -61,7 +61,7 @@ INSERT INTO workorders
 (5, 10, 5, 'low', '2026-12-16', 1, '2026-12-09 00:37:22');
 
 -- 6. statushistory
-INSERT INTO statushistory
+INSERT INTO status_history
 (history_id, report_id, status, updated_by, updated_at, notes) VALUES
 (1, 1, 'reported', 3, '2026-12-09 00:38:25', 'New pothole issue reported'),
 (2, 3, 'assigned', 2, '2026-12-09 00:38:25', 'Assigned to maintenance worker'),
@@ -74,5 +74,5 @@ ALTER TABLE users AUTO_INCREMENT = 6;
 ALTER TABLE assets AUTO_INCREMENT = 11;
 ALTER TABLE reports AUTO_INCREMENT = 11;
 ALTER TABLE workers AUTO_INCREMENT = 6;
-ALTER TABLE workorders AUTO_INCREMENT = 6;
-ALTER TABLE statushistory AUTO_INCREMENT = 6;
+ALTER TABLE work_orders AUTO_INCREMENT = 6;
+ALTER TABLE status_history AUTO_INCREMENT = 6;

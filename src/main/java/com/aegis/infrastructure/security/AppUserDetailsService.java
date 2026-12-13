@@ -27,7 +27,6 @@ public class AppUserDetailsService implements UserDetailsService {
         return User.withUsername(user.getEmail())
                 .password(user.getPasswordHash())
                 .authorities(new SimpleGrantedAuthority("ROLE_" + user.getRole().name()))
-                .disabled(!user.isEnabled())
                 .build();
     }
 }

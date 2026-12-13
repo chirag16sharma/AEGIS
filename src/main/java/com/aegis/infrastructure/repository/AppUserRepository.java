@@ -6,7 +6,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.aegis.infrastructure.model.AppUser;
 
-/** PLACEHOLDER repository pending Dev B's finalized user repository design. */
+/** User lookups used by authentication and user provisioning. */
 public interface AppUserRepository extends JpaRepository<AppUser, Long> {
     Optional<AppUser> findByEmailIgnoreCase(String email);
+
+    boolean existsByEmailIgnoreCase(String email);
 }
