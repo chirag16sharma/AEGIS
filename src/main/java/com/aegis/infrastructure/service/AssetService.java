@@ -9,6 +9,7 @@ import com.aegis.infrastructure.dto.AssetRequest;
 import com.aegis.infrastructure.dto.AssetResponse;
 import com.aegis.infrastructure.exception.ResourceNotFoundException;
 import com.aegis.infrastructure.model.Asset;
+import com.aegis.infrastructure.model.AssetCategory;
 import com.aegis.infrastructure.repository.AssetRepository;
 
 @Service
@@ -21,6 +22,10 @@ public class AssetService {
 
     public List<AssetResponse> findAll() {
         return assetRepository.findAll().stream().map(AssetService::toResponse).toList();
+    }
+
+    public List<AssetResponse> findByCategory(AssetCategory category) {
+        return assetRepository.findByCategoryOrderByIdAsc(category).stream().map(AssetService::toResponse).toList();
     }
 
     public AssetResponse findById(Long id) {

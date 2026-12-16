@@ -30,7 +30,7 @@ Errors use `{timestamp,status,error,message,path,details}`. `details` maps inval
 
 ## Reports and lifecycle
 
-`ReportResponse`: `{id,title,location,description,category,latitude,longitude,status,photoUrl,createdAt}`. `title` required ≤160; `location` required ≤300; `description` optional ≤5000; `category` required ≤100; coordinates optional but must be supplied together and within geographic ranges. Photo is optional. Allowed photo formats are JPEG (`image/jpeg`, `.jpg`/`.jpeg`), PNG (`image/png`, `.png`), WebP (`image/webp`, `.webp`), maximum 5 MiB. Extension, declared MIME type, and file signature must agree. Stored photo path is returned as `photoUrl`; client must not assume it is an absolute URL.
+`ReportResponse`: `{id,title,location,description,category,latitude,longitude,status,priority,photoUrl,createdAt}`. `title` required ≤160; `location` required ≤300; `description` optional ≤5000; `category` required ≤100; coordinates optional but must be supplied together and within geographic ranges. Photo is optional. Allowed photo formats are JPEG (`image/jpeg`, `.jpg`/`.jpeg`), PNG (`image/png`, `.png`), WebP (`image/webp`, `.webp`), maximum 5 MiB. Extension, declared MIME type, and file signature must agree. Stored photo path is returned as `photoUrl`; client must not assume it is an absolute URL.
 
 | Method and path | Role | Request | Success / errors |
 |---|---|---|---|
@@ -52,7 +52,7 @@ Valid flow: `REPORTED → UNDER_REVIEW → ASSIGNED → IN_PROGRESS → COMPLETE
 
 ## Not implemented in this API
 
-Dashboard aggregates, report status/priority/category search, and map-specific report collection endpoints are absent. Existing asset responses include asset coordinates; report creation response includes report coordinates. Do not treat these as list/map APIs.
+Dashboard, report filters, asset category filter, and report map endpoint contracts are documented in [dashboard-api.md](dashboard-api.md).
 
 ## Production configuration
 

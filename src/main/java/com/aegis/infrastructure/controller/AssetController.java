@@ -14,11 +14,13 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.aegis.infrastructure.dto.AssetRequest;
 import com.aegis.infrastructure.dto.AssetResponse;
 import com.aegis.infrastructure.service.AssetService;
+import com.aegis.infrastructure.model.AssetCategory;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
@@ -38,7 +40,9 @@ public class AssetController {
     /** GET /api/assets — all five roles; no body; returns AssetResponse[]. */
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN','OFFICER','CITIZEN','SUPERVISOR','WORKER')")
-    public List<AssetResponse> findAll() { return assetService.findAll(); }
+    public List<AssetResponse> findAll(@RequestParam(required = false) AssetCategory category) {
+        return category == null ? assetService.findAll() : assetService.findByCategory(category);
+    }
 
     /** GET /api/assets/{id} — all five roles; no body; returns AssetResponse. */
     @GetMapping("/{id}")

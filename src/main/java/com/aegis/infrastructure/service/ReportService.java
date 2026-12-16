@@ -1,6 +1,7 @@
 package com.aegis.infrastructure.service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -8,6 +9,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.aegis.infrastructure.dto.ReportCreateRequest;
 import com.aegis.infrastructure.dto.ReportResponse;
+import com.aegis.infrastructure.dto.ReportMapResponse;
+import com.aegis.infrastructure.model.WorkOrderPriority;
 import com.aegis.infrastructure.exception.ResourceNotFoundException;
 import com.aegis.infrastructure.model.AppUser;
 import com.aegis.infrastructure.model.Report;
@@ -52,6 +55,19 @@ public class ReportService {
         }
     }
 
+    @Transactional(readOnly = true)
+    public List<ReportResponse> search(ReportStatus status, WorkOrderPriority priority, String category) {
+        return reportRepository.search(status, priority, blankToNull(category)).stream()
+                .map(this::toResponse).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ReportMapResponse> mapReports() {
+        return reportRepository.findAllWithCoordinates().stream().map(report -> new ReportMapResponse(
+                report.getId(), report.getTitle(), report.getStatus(), report.getCategory(),
+                report.getLatitude(), report.getLongitude())).toList();
+    }
+
     private String blankToNull(String value) {
         return value == null || value.isBlank() ? null : value.trim();
     }
@@ -59,6 +75,6 @@ public class ReportService {
     private ReportResponse toResponse(Report report) {
         return new ReportResponse(report.getId(), report.getTitle(), report.getLocation(), report.getDescription(),
                 report.getCategory(), report.getLatitude(), report.getLongitude(), report.getStatus(),
-                report.getPhotoUrl(), report.getCreatedAt());
+                report.getPriority(), report.getPhotoUrl(), report.getCreatedAt());
     }
 }

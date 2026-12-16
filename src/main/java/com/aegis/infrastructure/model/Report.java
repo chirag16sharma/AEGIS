@@ -47,6 +47,10 @@ public class Report {
     @Column(nullable = false, length = 30)
     private ReportStatus status;
 
+    @Convert(converter = WorkOrderPriorityConverter.class)
+    @Column(length = 20)
+    private WorkOrderPriority priority;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "reported_by")
     private AppUser reportedBy;
@@ -80,6 +84,7 @@ public class Report {
     public BigDecimal getLongitude() { return longitude; }
     public String getPhotoUrl() { return photoUrl; }
     public ReportStatus getStatus() { return status; }
+    public WorkOrderPriority getPriority() { return priority; }
     public LocalDateTime getCreatedAt() { return createdAt; }
 
     public void transitionTo(ReportStatus nextStatus) {
